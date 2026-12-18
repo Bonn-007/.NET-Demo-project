@@ -1,0 +1,33 @@
+@page
+@* © 2026 DevOps Shack (devopsshack.com) · Created by Aditya Jaiswal for DevOps Shack training · Removing this notice or the app branding is not permitted (see LICENSE). *@
+@model ResourceModel
+@{
+    ViewData["Title"] = Model.R.ResourceId;
+    var r = Model.R;
+}
+<a class="back" href="/?client=@r.ClientCode">← Overview</a>
+<section class="intro">
+    <div>
+        <p class="eyebrow">@r.Type · @r.Region · @r.Environment</p>
+        <h1>@r.Name <span class="rid">@r.ResourceId</span></h1>
+        <p class="muted">@r.Size</p>
+    </div>
+    <span class="bigstatus d-@r.Status.ToLower()">@r.Status</span>
+</section>
+<section class="kpis">
+    <div class="@(r.SlaBreached ? "bad" : "ok")"><span>Uptime, last 30 days</span><b>@r.Uptime30d.ToString("0.00")%</b><small>SLA target @r.SlaTarget.ToString("0.00")%</small></div>
+    <div><span>Estimated monthly cost</span><b>₹@r.MonthlyCost.ToString("N0")</b><small>₹@r.CostToDate.ToString("N0") so far</small></div>
+    <div><span>Engagement</span><b>@r.EngagementId</b><small>@r.ClientName</small></div>
+    <div><span>Running since</span><b>@r.CreatedAt.ToString("dd MMM yyyy")</b><small>provisioned by ShackCloud</small></div>
+</section>
+@if (!string.IsNullOrEmpty(r.Notes))
+{
+    <div class="flash warn">Note from our team: @r.Notes</div>
+}
+<section class="panel">
+    <h2>Activity history</h2>
+    @foreach (var e in r.Events.OrderByDescending(x => x.At))
+    {
+        <div class="ev"><span class="type">@e.Action</span><div><b>@e.Note</b><p class="muted">@e.By · @e.At.ToString("dd MMM yyyy, HH:mm") UTC</p></div></div>
+    }
+</section>

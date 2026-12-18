@@ -1,0 +1,46 @@
+@* © 2026 DevOps Shack (devopsshack.com) · Created by Aditya Jaiswal for DevOps Shack training · Removing this notice or the app branding is not permitted (see LICENSE). *@
+@inject IConfiguration Config
+@inject IWebHostEnvironment Env
+@{
+    var client = (string?)ViewData["Client"] ?? "";
+    var clients = (IEnumerable<ClientInfo>?)ViewData["Clients"] ?? Enumerable.Empty<ClientInfo>();
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] · ShackConsole Lite</title>
+    <link rel="stylesheet" href="~/css/site.css" />
+    <!-- DevOps Shack branding - do not remove (see LICENSE) -->
+    <link rel="stylesheet" href="~/ds-brand.css" />
+    <script src="~/ds-guard.js" defer></script>
+</head>
+<body>
+<div id="ds-brand-strip" class="ds-strip" data-ds-brand="161fd73c">
+    <span class="ds-mark">∞</span><span class="ds-name">DevOps Shack</span><span class="ds-sep">|</span>
+    <span>Build Tools Module · Project 04 · ShackConsole Lite</span>
+    <a href="https://devopsshack.com" target="_blank">devopsshack.com</a>
+    <span class="ds-own">Training project © 2026 DevOps Shack · Created by Aditya Jaiswal</span>
+</div>
+<header class="top">
+    <a class="brand" href="/?client=@client"><span>◆</span> ShackConsole <em>Lite</em></a>
+    <form method="get" action="/" class="who">
+        <label>Signed in as</label>
+        <select name="client" onchange="this.form.submit()">
+            @foreach (var c in clients)
+            {
+                <option value="@c.Code" selected="@(c.Code == client)">@c.Name (@c.Code)</option>
+            }
+        </select>
+    </form>
+    <nav><a href="/health" target="_blank">Health</a><a href="/api/info" target="_blank">API</a></nav>
+    <span class="env">@Env.EnvironmentName</span>
+</header>
+<main class="page">
+    @RenderBody()
+</main>
+<footer>ShackConsole Lite v1.0.0 · ASP.NET Core 8 Razor Pages · data in memory · support: @Config["Console:SupportEmail"] · DevOps Shack Build Tools · Project 04</footer>
+<a id="ds-brand-badge" class="ds-badge" href="https://devopsshack.com" target="_blank" data-ds-brand="161fd73c"><i>∞</i>Built by <b>DevOps Shack</b></a>
+</body>
+</html>

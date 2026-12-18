@@ -1,0 +1,110 @@
+@page
+@* © 2026 DevOps Shack (devopsshack.com) · Created by Aditya Jaiswal for DevOps Shack training · Removing this notice or the app branding is not permitted (see LICENSE). *@
+@model IndexModel
+@{
+    ViewData["Title"] = "Overview";
+    var running = Model.All.Count(r => r.Status == "Running");
+    var breached = Model.All.Count(r => r.SlaBreached);
+    var monthly = Model.All.Sum(r => r.MonthlyCost);
+    var toDate = Model.All.Sum(r => r.CostToDate);
+    var open = Model.Changes.Count(c => c.Status != "Done");
+}
+
+@if (!string.IsNullOrEmpty(Model.Message))
+{
+    <div class="flash">@Model.Message</div>
+}
+
+<section class="intro">
+    <div>
+        <p class="eyebrow">@Model.Info.EngagementId · Support plan @Model.Info.SupportPlan</p>
+        <h1>Welcome, @Model.Info.Name</h1>
+        <p class="muted">Everything ShackCloud runs for you: resources, health against your SLA, this month's cost and your change requests.</p>
+    </div>
+</section>
+
+<section class="kpis">
+    <div><span>Resources</span><b>@Model.All.Count</b><small>@running running</small></div>
+    <div class="@(breached > 0 ? "bad" : "ok")"><span>SLA status (30 days)</span><b>@(breached == 0 ? "All met" : breached + " breached")</b><small>target vs measured uptime</small></div>
+    <div><span>Cost this month so far</span><b>₹@toDate.ToString("N0")</b><small>of ₹@monthly.ToString("N0") estimated</small></div>
+    <div><span>Open change requests</span><b>@open</b><small>@Model.Changes.Count total</small></div>
+</section>
+
+<div class="layout">
+    <section class="panel">
+        <div class="phead">
+            <h2>Resources</h2>
+            <div class="chips">
+                <a href="/?client=@Model.Client" class="@(string.IsNullOrEmpty(Model.Type) ? "on" : "")">All</a>
+                @foreach (var t in Model.All.Select(r => r.Type).Distinct())
+                {
+                    <a href="/?client=@Model.Client&type=@t" class="@(Model.Type == t ? "on" : "")">@t</a>
+                }
+            </div>
+        </div>
+        <table>
+            <thead><tr><th>Resource</th><th>Type / size</th><th>Status</th><th>Uptime vs SLA</th><th class="r">Month to date</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var r in Model.Shown)
+            {
+                <tr>
+                    <td><a class="rid" href="/Resource?id=@r.ResourceId&client=@Model.Client">@r.ResourceId</a><br /><span class="muted">@r.Name · @r.Environment</span></td>
+                    <td><span class="type">@r.Type</span><br /><span class="muted">@r.Size</span></td>
+                    <td><span class="dot d-@r.Status.ToLower()"></span>@r.Status</td>
+                    <td><b class="@(r.SlaBreached ? "breach" : "met")">@r.Uptime30d.ToString("0.00")%</b> <span class="muted">/ @r.SlaTarget.ToString("0.00")%</span></td>
+                    <td class="r">₹@r.CostToDate.ToString("N0")</td>
+                    <td class="acts">
+                        @if (r.Type is "VM" or "DB")
+                        {
+                            <form method="post" asp-page-handler="Act" asp-route-client="@Model.Client">
+                                <input type="hidden" name="id" value="@r.ResourceId" />
+                                @if (r.Status == "Stopped")
+                                {
+                                    <button name="action" value="start">Start</button>
+                                }
+                                else
+                                {
+                                    <button name="action" value="restart" class="ghost">Restart</button>
+                                    <button name="action" value="stop" class="ghost">Stop</button>
+                                }
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </section>
+
+    <aside>
+        <form class="panel form" method="post" asp-page-handler="Change" asp-route-client="@Model.Client">
+            <h2>Raise a change request</h2>
+            <label>Resource
+                <select name="resourceId">
+                    @foreach (var r in Model.All)
+                    {
+                        <option value="@r.ResourceId">@r.ResourceId</option>
+                    }
+                </select>
+            </label>
+            <label>What do you need? <input name="title" required placeholder="e.g. Add 100 GB disk" /></label>
+            <label>Details <textarea name="description" rows="3"></textarea></label>
+            <div class="two">
+                <label>Priority <select name="priority"><option>Low</option><option selected>Normal</option><option>High</option><option>Emergency</option></select></label>
+                <label>Your name <input name="raisedBy" required /></label>
+            </div>
+            <button>Submit change</button>
+        </form>
+        <section class="panel">
+            <h2>Your change requests</h2>
+            @foreach (var c in Model.Changes)
+            {
+                <div class="chg">
+                    <p><b>@c.Number</b> <span class="cs c-@c.Status.ToLower()">@c.Status</span> <span class="pr p-@c.Priority.ToLower()">@c.Priority</span></p>
+                    <p>@c.Title</p>
+                    <p class="muted">@c.ResourceId · @c.RaisedBy · @c.CreatedAt.ToString("dd MMM yyyy")</p>
+                </div>
+            }
+        </section>
+    </aside>
+</div>

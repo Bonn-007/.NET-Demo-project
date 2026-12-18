@@ -1,0 +1,28 @@
+<!-- © 2026 DevOps Shack (devopsshack.com) · Created by Aditya Jaiswal for DevOps Shack training · Removing this notice or the app branding is not permitted (see LICENSE). -->
+<!--
+  ShackConsole.Lite.Tests.csproj = the TEST project. It is a separate .NET project that:
+    * references the application project (ProjectReference) so the tests can use its classes
+    * pulls in the test tools from NuGet: xUnit (the test framework) + the test SDK/runner
+  Run all tests with:  dotnet test
+-->
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\ShackConsole.Lite.csproj" />
+  </ItemGroup>
+
+</Project>
